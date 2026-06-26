@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>School Dashboard - IDpedia</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; padding: 0; background: #f4f6f8; }
+        h2 { color: #2c3e50; }
+        form { background: white; padding: 20px; border-radius: 8px; max-width: 600px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        input, select, button { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccd0d5; border-radius: 5px; font-size: 1rem; }
+        button { background: #3498db; color: white; border: none; cursor: pointer; }
+        button:hover { background: #297fb8; }
+        #savedDataDisplay { margin-top: 20px; }
+        .saved-item { background: #ffffff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+    <h2>Student Data Entry</h2>
+    <form id="studentForm" onsubmit="saveStudentData(event)">
+        <input type="text" name="name" placeholder="Student Name" required>
+        <input type="text" name="class" placeholder="Class (e.g., 1std)" required>
+        <input type="text" name="admissionNumber" placeholder="Admission Number" required>
+
+        <label>Gender:</label>
+        <select name="gender" id="gender" onchange="updateGuardianPrefix()">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+        </select>
+
+        <div style="margin-bottom: 10px; font-size: 0.95rem;">
+            Guardian Prefix: <span id="guardianPrefix">S/o</span>
+        </div>
+        <input type="text" name="guardianName" placeholder="Guardian Name" required>
+        <input type="text" name="houseName" placeholder="House Name" required>
+        <input type="text" name="place" placeholder="Place" required>
+        <input type="number" name="mobile" placeholder="Mobile Number" required>
+
+        <label>Upload Photo (Gallery):</label>
+        <input type="file" id="photoGallery" name="photo" accept="image/*">
+
+        <label>Take Photo (Camera):</label>
+        <input type="file" id="photoCamera" name="photo" accept="image/*" capture="environment">
+
+        <button type="submit">Save (With Photo)</button>
+    </form>
+
+    <div id="savedDataDisplay"></div>
+
+    <script>
+        function updateGuardianPrefix() {
+            const gender = document.getElementById('gender').value;
+            document.getElementById('guardianPrefix').innerText = gender === 'male' ? 'S/o' : 'D/o';
+        }
+
+        async function saveStudentData(event) {
+            event.preventDefault();
+            const form = document.getElementById('studentForm');
+            const formData = new FormData(form);
+            formData.append('guardianPrefix', document.getElementById('guardianPrefix').innerText);
+
+            const galleryFile = document.getElementById('photoGallery').files[0];
+            const cameraFile = document.getElementById('photoCamera').files[0];
+            if (cameraFile) {
+                formData.set('photo', cameraFile);
+            } else if (galleryFile) {
+                formData.set('photo', galleryFile);
+            }
+
+            const response = await fetch('/api/student', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (response.ok) {
+                alert('Data saved/replaced successfully!');
+                displaySavedStudent(await response.json());
+                form.reset();
+                updateGuardianPrefix();
+            } else {
+                const error = await response.json();
+                alert('Save failed: ' + (error.error || response.statusText));
+            }
+        }
+
+        function displaySavedStudent(data) {
+            const container = document.getElementById('savedDataDisplay');
+            const item = document.createElement('div');
+            item.className = 'saved-item';
+            item.innerHTML = '<strong>Saved Student:</strong><br>' +
+                'Name: ' + (data.name || '') + '<br>' +
+                'Admission Number: ' + (data.admissionNumber || '') + '<br>' +
+                'Class: ' + (data.class || '') + '<br>' +
+                'Gender: ' + (data.gender || '') + '<br>' +
+                'Guardian: ' + (data.guardianPrefix || '') + ' ' + (data.guardianName || '') + '<br>' +
+                'Place: ' + (data.place || '') + '<br>' +
+                'Mobile: ' + (data.mobile || '') + '<br>' +
+                (data.photoUrl ? '<img src="' + data.photoUrl + '" alt="Student photo" style="max-width:120px; display:block; margin-top:10px;" />' : '');
+            container.prepend(item);
+        }
+    </script>
+</body>
+</html>

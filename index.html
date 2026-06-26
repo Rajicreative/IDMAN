@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>IDpedia</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        .header { background-color: #2c3e50; padding: 20px; text-align: right; }
+        .btn { padding: 10px 20px; margin-left: 10px; cursor: pointer; background: #3498db; color: white; border: none; border-radius: 5px; font-weight: bold; }
+        .hero { flex: 1; display: flex; justify-content: center; align-items: center; background: #ecf0f1; position: relative; overflow: hidden; }
+        .hero h1 { z-index: 1; font-size: 3rem; color: #2c3e50; margin: 0; }
+        
+        /* ID Card Animation */
+        .id-card { position: absolute; width: 150px; height: 200px; background: white; border: 2px solid #ccc; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); animation: floatCard 6s infinite alternate ease-in-out; opacity: 0.8; }
+        .card1 { top: 10%; left: 20%; animation-delay: 0s; }
+        .card2 { top: 40%; right: 20%; animation-delay: 2s; }
+        .card3 { bottom: 10%; left: 40%; animation-delay: 4s; }
+        
+        @keyframes floatCard {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-30px) rotate(10deg); opacity: 0.5; }
+        }
+
+        .footer { background: #34495e; color: white; text-align: center; padding: 20px; margin-top: auto; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <button class="btn" onclick="location.href='official-login.html'">1. Official Sign In</button>
+        <button class="btn" onclick="location.href='school-login.html'">2. School Sign In</button>
+    </div>
+
+    <div class="hero">
+        <h1>Welcome to IDpedia</h1>
+        <div class="id-card card1"></div>
+        <div class="id-card card2"></div>
+        <div class="id-card card3"></div>
+    </div>
+
+    <div class="footer">
+        <h3>IDpedia</h3>
+        <p>Location: Kuttiady, Kozhikode, Vadakara</p>
+        <p>Email: roopamkty@gmail.com | Mobile: 989590834</p>
+    </div>
+
+</body>
+</html>
